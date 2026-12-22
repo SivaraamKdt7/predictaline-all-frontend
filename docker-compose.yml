@@ -1,0 +1,14 @@
+name: predictaline-frontend
+services:
+  web:
+    build: .
+    restart: unless-stopped
+    environment:
+      VITE_APPLICATION_API_BASE_URL: ${VITE_APPLICATION_API_BASE_URL:-http://localhost:18081}
+      VITE_TWIN_STATE_API_URL: ${VITE_TWIN_STATE_API_URL:-http://localhost:18082}
+      VITE_ML_API_URL: ${VITE_ML_API_URL:-http://localhost:18080/api/v1}
+      VITE_HISTORIAN_API_URL: ${VITE_HISTORIAN_API_URL:-http://localhost:18085}
+    ports: ["${FRONTEND_PORT:-5173}:5173"]
+    volumes:
+      # Uploaded 3D models stay on the host.
+      - ./public/models:/app/public/models

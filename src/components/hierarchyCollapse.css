@@ -1,0 +1,160 @@
+/* Asset hierarchy panel: layout, live health badges, quick actions, motion and scrolling. */
+:root{--hierarchy-ease:cubic-bezier(.2,.75,.2,1);--hierarchy-offline:#8d9aa3}
+
+/* ---- Layout: fixed header, filters and footer; only the tree scrolls ---- */
+.hierarchy-sidebar{display:flex;flex-direction:column;overflow:hidden}
+.hierarchy-header,.hierarchy-tools,.hierarchy-filters,.hierarchy-meta,.hierarchy-footer{flex:none}
+.hierarchy-body{display:flex;flex-direction:column;flex:1;min-height:0;min-width:240px;position:relative;transition:opacity .2s ease .1s,transform .26s var(--hierarchy-ease)}
+.hierarchy-tree{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scroll-behavior:smooth;scrollbar-width:thin;scrollbar-color:var(--border) transparent;scrollbar-gutter:stable;position:relative;-webkit-overflow-scrolling:touch;transition:box-shadow .2s ease}
+.hierarchy-tree::-webkit-scrollbar{width:8px}
+.hierarchy-tree::-webkit-scrollbar-thumb{background:var(--border);border-radius:8px;border:2px solid transparent;background-clip:padding-box}
+.hierarchy-tree:hover::-webkit-scrollbar-thumb{background-color:var(--muted)}
+.hierarchy-tree.scrolled{box-shadow:inset 0 8px 8px -8px rgba(0,0,0,.25)}
+
+/* ---- Collapse to a slim rail (desktop) ---- */
+.hierarchy-collapse-toggle{width:30px;height:30px;display:grid;place-items:center;flex:none;border:1px solid var(--border);border-radius:7px;background:var(--surface-2);color:var(--muted);transition:color .18s ease,background .18s ease}
+.hierarchy-collapse-toggle:hover{color:var(--green);background:var(--green-soft)}
+.hierarchy-collapse-icon{transition:transform .3s var(--hierarchy-ease)}
+.hierarchy-header>div{overflow:hidden;white-space:nowrap;transition:opacity .2s ease .08s,max-width .3s var(--hierarchy-ease);max-width:220px}
+.hierarchy-rail{position:absolute;top:56px;left:0;width:52px;display:flex;flex-direction:column;align-items:center;gap:8px;padding-top:6px;opacity:0;pointer-events:none;transform:translateX(-8px);transition:opacity .18s ease,transform .26s var(--hierarchy-ease)}
+.hierarchy-rail>.status-dot{width:9px;height:9px;margin-bottom:4px}
+.hierarchy-rail-stat{width:36px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;border:1px solid var(--border);border-radius:8px;background:var(--surface-2);color:var(--text);font-size:11px;transition:background .15s ease,transform .15s ease}
+.hierarchy-rail-stat:hover{background:var(--green-soft);transform:translateY(-1px)}
+.hierarchy-rail-stat.zero{opacity:.45}
+.hierarchy-rail-stat.alarms{color:var(--red)}
+@media(min-width:901px){
+  .hierarchy-sidebar{position:sticky;transition:width .3s var(--hierarchy-ease),box-shadow .26s ease}
+  .hierarchy-sidebar.hierarchy-collapsed{width:52px}
+  .hierarchy-sidebar.hierarchy-collapsed .hierarchy-header{padding:0 10px;justify-content:center}
+  .hierarchy-sidebar.hierarchy-collapsed .hierarchy-header>div{opacity:0;max-width:0;transition:opacity .1s ease,max-width .3s var(--hierarchy-ease)}
+  .hierarchy-sidebar.hierarchy-collapsed .hierarchy-collapse-icon{transform:rotate(180deg)}
+  .hierarchy-sidebar.hierarchy-collapsed .hierarchy-body{opacity:0;transform:translateX(-14px);pointer-events:none;transition:opacity .12s ease,transform .2s ease}
+  .hierarchy-sidebar.hierarchy-collapsed .hierarchy-rail{opacity:1;pointer-events:auto;transform:none;transition:opacity .2s ease .15s,transform .26s var(--hierarchy-ease) .1s}
+}
+@media(max-width:900px){
+  .hierarchy-collapse-toggle,.hierarchy-rail{display:none}
+  .hierarchy-sidebar.sidebar{transition:transform .32s var(--hierarchy-ease),box-shadow .32s ease}
+  .sidebar-backdrop{display:block;position:fixed;inset:56px 0 0;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .28s ease;z-index:36;backdrop-filter:blur(1px)}
+  .sidebar-backdrop.show{opacity:1;pointer-events:auto}
+}
+
+/* ---- Search and filters ---- */
+.hierarchy-clear{border:0;background:none;color:var(--muted);display:grid;place-items:center;padding:2px;border-radius:4px}
+.hierarchy-clear:hover{color:var(--text);background:var(--surface-3)}
+.hierarchy-filters{display:flex;gap:4px;padding:0 9px 8px;overflow-x:auto;scrollbar-width:none;scroll-behavior:smooth}
+.hierarchy-filters::-webkit-scrollbar{display:none}
+.hierarchy-chip{display:inline-flex;align-items:center;gap:4px;flex:none;border:1px solid var(--border);background:var(--surface-2);color:var(--muted);border-radius:20px;padding:3px 8px;font-size:10px;font-weight:600;white-space:nowrap;transition:background .15s ease,color .15s ease,border-color .15s ease,transform .15s ease}
+.hierarchy-chip:hover{color:var(--text);transform:translateY(-1px)}
+.hierarchy-chip b{font-size:9px;background:var(--surface-3);border-radius:10px;padding:0 5px;min-width:16px;text-align:center}
+.hierarchy-chip .status-dot{width:6px;height:6px}
+.hierarchy-chip.zero{opacity:.55}
+.hierarchy-chip.on{background:var(--green-soft);border-color:var(--green);color:var(--green)}
+.hierarchy-chip.critical.on{background:var(--red-soft);border-color:var(--red);color:var(--red)}
+.hierarchy-chip.warning.on,.hierarchy-chip.rul.on{background:var(--amber-soft);border-color:var(--amber);color:var(--amber)}
+.hierarchy-chip.alarms.on{background:var(--red-soft);border-color:var(--red);color:var(--red)}
+.hierarchy-meta{align-items:center}
+.hierarchy-sort{display:flex;align-items:center;gap:4px}
+.hierarchy-sort select{border:1px solid var(--border);background:var(--surface-2);color:var(--text);border-radius:5px;font-size:9px;padding:1px 3px}
+
+/* ---- Rows ---- */
+.hierarchy-row{transition:background .15s ease,box-shadow .15s ease}
+.hierarchy-row.has-sub{height:auto;min-height:40px;padding-top:4px;padding-bottom:4px}
+.hierarchy-label{display:flex;flex-direction:column;min-width:0;line-height:1.2}
+.hierarchy-select>.hierarchy-label{overflow:hidden}
+.hierarchy-name{white-space:normal;overflow-wrap:break-word;line-height:1.3;font-size:10.5px;font-weight:600}
+.hierarchy-sub{white-space:normal;overflow-wrap:break-word;line-height:1.35;font-size:9px;color:var(--muted);font-weight:500;text-transform:capitalize}
+.hierarchy-pin-mark{flex:none;color:var(--muted);opacity:.7}
+.hierarchy-chevron{transition:transform .25s var(--hierarchy-ease)}
+.hierarchy-chevron.open{transform:rotate(90deg)}
+.hierarchy-expand{height:100%;border-radius:4px}
+.hierarchy-expand:hover{color:var(--green)}
+.hierarchy-row>.hierarchy-badges{position:relative;z-index:1}
+.hierarchy-badges{display:flex;align-items:center;gap:3px;flex:none;margin-left:2px}
+.hierarchy-alarm{display:inline-flex;align-items:center;gap:2px;border:0;border-radius:9px;padding:1px 5px;background:var(--red);color:#fff;font-size:9px;font-weight:800;line-height:14px;animation:hierarchy-pop .3s var(--hierarchy-ease)}
+button.hierarchy-alarm:hover{filter:brightness(1.1);transform:scale(1.06)}
+.hierarchy-rul{font-size:9px;font-weight:700;padding:1px 5px;border-radius:9px;background:var(--surface-3);color:var(--muted);white-space:nowrap}
+.hierarchy-rul.healthy{background:var(--green-soft);color:var(--green)}
+.hierarchy-rul.warning{background:var(--amber-soft);color:var(--amber)}
+.hierarchy-rul.critical{background:var(--red-soft);color:var(--red)}
+.hierarchy-counts{display:inline-flex;gap:2px}
+.hierarchy-counts b{font-size:9px;min-width:15px;text-align:center;border-radius:8px;padding:0 4px;line-height:14px;color:#fff}
+.hierarchy-counts b.critical{background:var(--red)}
+.hierarchy-counts b.warning{background:var(--amber)}
+.hierarchy-counts b.offline{background:var(--hierarchy-offline)}
+.hierarchy-row>.hierarchy-more{position:absolute;z-index:2;right:2px;top:50%;transform:translateY(-50%);width:22px;height:22px;display:grid;place-items:center;border:1px solid var(--border);border-radius:5px;background:var(--surface);color:var(--muted);opacity:0;transition:opacity .15s ease,color .15s ease}
+.hierarchy-row:hover .hierarchy-more,.hierarchy-row.selected .hierarchy-more,.hierarchy-more:focus-visible{opacity:1}
+.hierarchy-more:hover{color:var(--green)}
+.hierarchy-row:hover>.hierarchy-badges,.hierarchy-row.selected>.hierarchy-badges{margin-right:24px;transition:margin .15s ease}
+.hierarchy-row:hover>.status-dot,.hierarchy-row.selected>.status-dot{display:none}
+@media(hover:none){.hierarchy-row>.hierarchy-more{position:relative;transform:none;right:auto;top:auto;opacity:1;flex:none;margin-right:2px}.hierarchy-row:hover>.hierarchy-badges,.hierarchy-row.selected>.hierarchy-badges{margin-right:0}.hierarchy-row:hover>.status-dot,.hierarchy-row.selected>.status-dot{display:inline-block}}
+
+/* Status dots */
+.status-dot.offline{background:transparent;box-shadow:inset 0 0 0 1.5px var(--hierarchy-offline)}
+.hierarchy-row[data-status=critical]>.status-dot{animation:hierarchy-pulse 1.8s ease-out infinite}
+@keyframes hierarchy-pulse{0%{box-shadow:0 0 0 0 rgba(223,97,84,.55)}70%{box-shadow:0 0 0 6px rgba(223,97,84,0)}100%{box-shadow:0 0 0 0 rgba(223,97,84,0)}}
+@keyframes hierarchy-pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+
+/* A row flashes briefly when its status changes */
+.hierarchy-row.flash{animation:hierarchy-flash 2s ease-out}
+.hierarchy-row.flash-critical{--flash:rgba(223,97,84,.28)}
+.hierarchy-row.flash-warning{--flash:rgba(230,161,35,.28)}
+.hierarchy-row.flash-healthy{--flash:rgba(112,182,50,.25)}
+.hierarchy-row.flash-offline{--flash:rgba(141,154,163,.3)}
+@keyframes hierarchy-flash{0%,30%{background:var(--flash)}100%{background:transparent}}
+
+/* ---- Smooth expand / collapse of branches ---- */
+.hierarchy-children{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .28s var(--hierarchy-ease),opacity .2s ease}
+.hierarchy-children.open{grid-template-rows:1fr;opacity:1}
+.hierarchy-children-inner{min-height:0;overflow:hidden}
+.hierarchy-children .hierarchy-row{transform:translateY(-4px);transition:transform .28s var(--hierarchy-ease),background .15s ease}
+.hierarchy-children.open>.hierarchy-children-inner>.hierarchy-node>.hierarchy-row{transform:none}
+
+/* ---- Pinned ---- */
+.hierarchy-pinned{padding:2px 0 6px;margin-bottom:6px;border-bottom:1px dashed var(--border)}
+.hierarchy-pinned>small{display:block;font-size:8px;letter-spacing:.08em;color:var(--muted);padding:2px 8px 4px}
+.hierarchy-pinned-row{height:38px;padding-left:8px}
+.hierarchy-pinned-row::before,.hierarchy-pinned-row::after{display:none}
+
+/* ---- Loading / empty ---- */
+.hierarchy-skeleton{display:flex;flex-direction:column;gap:9px;padding:8px}
+.hierarchy-skeleton span{height:14px;border-radius:5px;width:70%;background:linear-gradient(90deg,var(--surface-2),var(--surface-3),var(--surface-2));background-size:200% 100%;animation:hierarchy-shimmer 1.2s linear infinite}
+@keyframes hierarchy-shimmer{from{background-position:200% 0}to{background-position:-200% 0}}
+.hierarchy-empty{padding:18px 10px;text-align:center;color:var(--muted);font-size:10.5px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.hierarchy-empty button{border:1px solid var(--green);background:var(--green-soft);color:var(--green);border-radius:6px;padding:4px 10px;font-size:10px;font-weight:700}
+
+/* ---- Footer ---- */
+.hierarchy-live{display:grid;grid-template-columns:auto auto 1fr;align-items:center;column-gap:6px;row-gap:2px;background:var(--surface-2);border:1px solid var(--border);border-radius:7px;padding:6px 8px;font-size:11px}
+.hierarchy-live strong{font-size:11px}
+.hierarchy-live>span:not(.status-dot){justify-self:end;font-size:10px;color:var(--muted)}
+.hierarchy-live.healthy>span:not(.status-dot){color:var(--green)}
+.hierarchy-live.warning>span:not(.status-dot){color:var(--amber)}
+.hierarchy-live.critical>span:not(.status-dot){color:var(--red)}
+.hierarchy-live small{grid-column:1/-1;color:var(--muted);font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hierarchy-live.healthy>.status-dot{animation:hierarchy-live 2.4s ease-in-out infinite}
+@keyframes hierarchy-live{50%{opacity:.4}}
+.hierarchy-notice{position:absolute;left:50%;bottom:92px;transform:translate(-50%,8px);background:var(--navy);color:#fff;font-size:10px;padding:5px 10px;border-radius:6px;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s var(--hierarchy-ease);white-space:nowrap}
+.hierarchy-notice.show{opacity:1;transform:translate(-50%,0)}
+
+/* ---- Quick actions menu (rendered in a portal) ---- */
+.hierarchy-node-menu{position:fixed;z-index:120;width:224px;padding:5px;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:9px;box-shadow:0 14px 38px rgba(0,0,0,.24);transform-origin:top left;animation:hierarchy-menu-in .16s var(--hierarchy-ease)}
+@keyframes hierarchy-menu-in{from{opacity:0;transform:scale(.95) translateY(-4px)}to{opacity:1;transform:none}}
+.hierarchy-node-menu-head{display:flex;align-items:center;gap:8px;padding:6px 8px 8px;border-bottom:1px solid var(--border);margin-bottom:4px}
+.hierarchy-node-menu-head div{display:flex;flex-direction:column;min-width:0}
+.hierarchy-node-menu-head strong{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hierarchy-node-menu-head small{font-size:10px;color:var(--muted)}
+.hierarchy-node-menu-group+.hierarchy-node-menu-group{border-top:1px solid var(--border);margin-top:4px;padding-top:4px}
+.hierarchy-node-menu button{display:flex;align-items:center;gap:8px;width:100%;border:0;background:none;color:var(--text);padding:7px 8px;border-radius:6px;text-align:left;font-size:11px;transition:background .12s ease,color .12s ease}
+.hierarchy-node-menu button span{flex:1}
+.hierarchy-node-menu button em{font-style:normal;font-size:9px;font-weight:700;color:#fff;background:var(--red);border-radius:8px;padding:1px 6px}
+.hierarchy-node-menu button:hover,.hierarchy-node-menu button:focus-visible{background:var(--green-soft);color:var(--green);outline:none}
+.hierarchy-node-menu button svg{color:var(--muted)}
+.hierarchy-node-menu button:hover svg{color:var(--green)}
+
+/* The add menu fades in too */
+.hierarchy-add-menu{animation:hierarchy-menu-in .16s var(--hierarchy-ease);transform-origin:top right}
+
+@media(prefers-reduced-motion:reduce){
+  .hierarchy-sidebar,.hierarchy-body,.hierarchy-rail,.hierarchy-header>div,.hierarchy-collapse-icon,.hierarchy-chevron,.hierarchy-children,.hierarchy-children .hierarchy-row,.sidebar-backdrop,.hierarchy-notice{transition:none!important}
+  .hierarchy-tree,.hierarchy-filters{scroll-behavior:auto}
+  .hierarchy-row.flash,.hierarchy-node-menu,.hierarchy-add-menu,.hierarchy-alarm,.hierarchy-skeleton span,.hierarchy-live>.status-dot,.hierarchy-row[data-status=critical]>.status-dot{animation:none!important}
+}

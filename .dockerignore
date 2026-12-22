@@ -1,0 +1,9 @@
+node_modules/
+dist/
+docs/
+public/models/
+.git/
+.env
+.env.*
+*.log
+*.tsbuildinfo
